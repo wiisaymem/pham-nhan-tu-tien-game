@@ -543,4 +543,6 @@ const decorateBefore18=UI16.decorate.bind(UI16);UI16.decorate=function(){decorat
 let css18=document.createElement('style');css18.textContent='.pixel18,.art16,.itemmark16,.shopArt10,.slot5 img{image-rendering:pixelated}.pixel18{vertical-align:middle;max-width:100%}#skills .pixel18{width:100%;height:34px}.spell7 .pixel18{width:96px;height:64px}#skills .skill{overflow:hidden}#skills .cool{z-index:2}.itemmark18{width:20px;height:20px;vertical-align:middle;image-rendering:pixelated;margin:0 3px}';document.head.append(css18);
 window.V18={version:18,Pixel18};
 
+const startBefore18=start;start=function(){startBefore18();basic13.style.backgroundImage='url('+Pixel18.skill(0,player.sect)+'),radial-gradient(#477d72,#17464b)';basic13.style.backgroundSize='44px 29px,100% 100%';basic13.style.backgroundPosition='center 2px,center';basic13.style.backgroundRepeat='no-repeat';basic13.style.paddingTop='30px';document.querySelectorAll('#skills .skill').forEach((b,i)=>b.dataset.key18=i+1)};css18.textContent+='#skills .skill:after{content:attr(data-key18);position:absolute;top:1px;right:2px;font-size:9px;color:#fff5cf;pointer-events:none}';
+
 </script></html>
