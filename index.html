@@ -244,7 +244,7 @@ maxHP=()=>hp6()+(player.sect===3?(player.passive7||0)*36:0);
 maxMP=()=>mp6()+(player.sect===2?(player.passive7||0)*20:0);
 defense5=()=>def6()+(player.sect===0?(player.passive7||0)*4:0);
 speed5=()=>speed6()+(player.sect===1?(player.passive7||0)*6:0);
-const build6=MapSystem.build;MapSystem.build=function(){build6.call(MapSystem);world.forEach(w=>w.mobs.forEach(e=>{let factor=e.boss?2.5:e.lv<10?3:e.lv<30?3.5:4;e.max=Math.round(e.max*factor);e.hp=e.max;e.def7=10+e.lv*2}))};
+const build6=MapSystem.build;MapSystem.build=function(){build6.call(MapSystem);world.forEach(w=>w.mobs.forEach(e=>{let factor=e.boss?2.5:e.lv<10?3:e.lv<30?3.5:4;e.max=e.boss?Math.round(e.max*factor):((lv,legacy)=>{if(lv<1||lv>50)return legacy;if(lv<=5)return 44+(lv-1)*12;if(lv<=9)return 92+(lv-5)*117;let g=Math.round((4+lv*1.6)*1.55),d=Math.round((13+(lv-1)*5+g+Math.round(g*.7))*100/(110+lv*2));return Math.round(d*(7+(lv-9)*.3))})(e.lv,Math.round(e.max*factor));e.hp=e.max;e.def7=10+e.lv*2}))};
 const hit6=hit;hit=function(e,d){return hit6(e,Math.max(1,Math.round(d*100/(100+(e.def7||0))))) };
 const cast6=SkillSystem.cast;let castSequence7=0;SkillSystem.cast=function(i,manual=false){let n=shots.length;cast6(i,manual);let impact=new Set(),id=++castSequence7;for(let s of shots.slice(n)){s.hit=impact;s.cast7=id}};
 const IconPaths7=[
