@@ -54,6 +54,7 @@ function clothSprite45(k,s){const id=k+'|'+s;if(cloth45.has(id))return cloth45.g
 // Player equipment only: detached pixel silhouettes, never a hitbox or skill effect.
 function backWeapon45(s,bodyLeft,mode){
 if(!['idle','run','flight','jump'].includes(mode))return;
+if(window.ItemSprites45){window.ItemSprites45.draw(player.equipped,bodyLeft-8,-35,72,1);return;}
 const c=['#65e5fa','#ff92d0','#c293ff','#ffe073'][s],bx=Math.floor(bodyLeft-15),by=-44+Math.round(Math.sin(time*3)*2);
 ctx.save();ctx.translate(bx,by);ctx.fillStyle='#182333';
 const r=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
