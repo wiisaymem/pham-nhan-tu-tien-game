@@ -29,6 +29,7 @@ button:active:not(:disabled){filter:brightness(1.13)}
 @keyframes v35-enter{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:none}}
 @keyframes v35-fade{from{opacity:0}to{opacity:1}}
 @starting-style{#modal:not(.hide){opacity:0}#gate:not(.hide){opacity:0}}
+@media(max-width:700px){.bar i::after,.skill .cool::before{animation:none!important}.bar i::after{transform:translateX(0);opacity:.12}}
 @media(prefers-reduced-motion:reduce){#vdk-motion-35~*{scroll-behavior:auto}button,.bar i,#modal,#gate,.itemSlot,.equipCell{transition:none!important}#login,#sectscreen,#ui,.bar i::after,.skill .cool::before{animation:none!important}}
 `;document.head.append(css);
 let openings=0;const panel=document.querySelector('#panel');let pending=false;
