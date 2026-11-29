@@ -54,7 +54,7 @@ window.SpriteDetail34={version:34,policy:'NPC vector secondary motion retained; 
 
 // Phan 2: V34 maximin spawn placement on existing supports, 72 normals retained.
 (()=>{'use strict';if(window.Spacing34)return;const build=MapSystem.build,reports=[],territories=new WeakMap(),baseBounds=bounds20;
-bounds20=function(e,w){let b=baseBounds(e,w),t=territories.get(e);return t&&!e.aggro9?[Math.max(b[0],t[0]),Math.min(b[1],t[1])]:b};
+bounds20=function(e,w){let b=baseBounds(e,w),t=territories.get(e);return !window.TerrainLevels39?.active&&t&&!e.aggro9?[Math.max(b[0],t[0]),Math.min(b[1],t[1])]:b};
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function nearest(es){let d=Infinity;for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)d=Math.min(d,distance(es[i],es[j]));return d}
 MapSystem.build=function(){build.call(this);reports.length=0;world.forEach((w,id)=>{if(id>=27||Maps[id].safe)return;let es=w.mobs.filter(e=>!e.boss),boss=w.mobs.filter(e=>e.boss),before=nearest(es),candidates=[];for(let p of w.platforms){if(p.detail34)continue;for(let x=Math.max(360,p.x1+26);x<=Math.min(4310,p.x2-26);x+=10){if(p.y>0&&w.platforms.some(q=>q.y>p.y&&q.x1<x&&q.x2>x))continue;if(boss.some(e=>Math.hypot(e.x-x,e.y-p.y)<100))continue;candidates.push({x,y:p.y,p:p.id,d:Infinity})}}
@@ -64,3 +64,13 @@ ordered.forEach((e,j)=>{let s=selected[j];if(!s)return;e.x=e.home=s.x;e.y=s.y;e.
 for(let e of es){let p=w.platforms[e.platform],lo=Math.max(360,p.x1+20),hi=Math.min(4310,p.x2-20);for(let o of es){if(o===e||Math.abs(o.y-e.y)>=40)continue;let guard=Math.sqrt(1600-(o.y-e.y)**2),mid=(e.home+o.home)/2;if(o.home<e.home)lo=Math.max(lo,mid+guard/2);else hi=Math.min(hi,mid-guard/2)}territories.set(e,[Math.min(e.home,lo),Math.max(e.home,hi)])}
 reports.push({id,name:Maps[id].name,count:es.length,bosses:boss.length,before,after:nearest(es),mobileCells:es.filter(e=>{let t=territories.get(e);return Math.max(e.home-t[0],t[1]-e.home)>=30}).length,sameLane:(()=>{let a=Infinity;for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)if(es[i].y===es[j].y)a=Math.min(a,Math.abs(es[i].x-es[j].x));return a})()});});enemies=world[player.map].mobs};window.Spacing34={version:34,report:reports,nearest,territory:e=>territories.get(e)?.slice(),policy:'maximin on existing supports; no AI, counts, damage or rewards changes'};
 })();
+// Phan 2: normalize 24 combat maps to three evenly repeating terrace heights.
+(()=>{'use strict';if(window.TerrainLevels39)return;const build=MapSystem.build,report=[];
+const count=w=>Object.fromEntries([...new Set([0,...w.platforms.map(p=>p.y)])].sort((a,b)=>a-b).map(y=>[y,w.mobs.filter(e=>!e.boss&&e.y===y).length]));
+MapSystem.build=function(){build.call(this);report.length=0;world.forEach((w,id)=>{if(id>=27||Maps[id].safe)return;const es=w.mobs.filter(e=>!e.boss),before=count(w),oldHeights=[...new Set(w.platforms.map(p=>p.y))].filter(y=>y>0).sort((a,b)=>a-b),bosses=w.mobs.filter(e=>e.boss).map(e=>JSON.stringify(e));
+const start=340,end=4330,n=es.length/4,cell=(end-start)/(n*3),ground=w.platforms[0];w.platforms=[{...ground,id:0}];const lanes=[[w.platforms[0]],[],[],[]];
+for(let j=0;j<n;j++)for(let k=0;k<3;k++){let x=start+(j*3+k)*cell,p={id:w.platforms.length,x1:x,x2:x+cell-1,y:[24,40,56][k],terrace39:true};w.platforms.push(p);lanes[k+1].push(p)}
+let groups=new Map();for(let e of es){if(!groups.has(e.type))groups.set(e.type,[]);groups.get(e.type).push(e)}let ordered=[];while(ordered.length<es.length)for(let a of groups.values())if(a.length)ordered.push(a.shift());
+let slots=[];for(let j=0;j<n;j++){slots.push({x:start+(j+.5)*(end-start)/n,p:w.platforms[0]});for(let l=1;l<4;l++){let p=lanes[l][j];slots.push({x:p.x1+20,p})}}slots.sort((a,b)=>a.x-b.x||a.p.y-b.p.y);ordered.forEach((e,j)=>{let s=slots[j];e.x=e.home=s.x;e.y=s.p.y;e.platform=s.p.id;e.aggro9=false;delete e.motion20});
+for(let h of w.herbs){let p=w.platforms.filter(p=>h.x>=p.x1&&h.x<=p.x2).sort((a,b)=>b.y-a.y)[0]||w.platforms[0];h.y=p.y;h.platform=p.id}
+report.push({id,name:Maps[id].name,oldHeights,heights:[24,40,56],before,after:count(w),normal:es.length,bossesUnchanged:bosses.every((s,j)=>s===JSON.stringify(w.mobs.filter(e=>e.boss)[j])),spacing:(end-start)/n,walkwayWidth:cell-1,clearWalk:cell-41});});enemies=world[player.map].mobs;};window.TerrainLevels39={active:true,version:39,report,heights:[24,40,56]};})();
