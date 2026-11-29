@@ -50,6 +50,19 @@ const people45=['lp','ln','md','bh'],peopleNames45=['Lâm Phong','Tô Linh Nhi',
 const oldPerson45=SpriteSystem.person,cloth45=new Map(),personSeen45=new Set();
 const player45=state.player45={scale:2.1,tint:.12,protectedTop:.35,draws:0,seen:[],last:null,missing:['jump','flight'],deathPolicy:'Game respawns immediately; do not delay respawn for artwork'};
 function clothSprite45(k,s){const id=k+'|'+s;if(cloth45.has(id))return cloth45.get(id);const r=M[k].r,c=document.createElement('canvas');c.width=r[2];c.height=r[3];const q=c.getContext('2d');q.drawImage(image,...r,0,0,r[2],r[3]);q.save();q.beginPath();q.rect(0,Math.floor(r[3]*.35),r[2],r[3]);q.clip();q.globalCompositeOperation='source-atop';q.globalAlpha=.12;q.drawImage(tinted(k,s),0,0);q.restore();cloth45.set(id,c);return c}
+
+// Player equipment only: detached pixel silhouettes, never a hitbox or skill effect.
+function backWeapon45(s,bodyLeft,mode){
+if(!['idle','run','flight','jump'].includes(mode))return;
+const c=['#65e5fa','#ff92d0','#c293ff','#ffe073'][s],bx=Math.floor(bodyLeft-15),by=-44+Math.round(Math.sin(time*3)*2);
+ctx.save();ctx.translate(bx,by);ctx.fillStyle='#182333';
+const r=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+if(s===0){r(4,0,4,9,'#182333');r(0,8,12,4,'#182333');r(3,12,6,28,'#182333');r(4,40,4,3,'#182333');r(5,2,2,6,c);r(1,9,10,2,c);r(4,12,4,27,c);r(5,39,2,3,c);r(5,13,1,24,'#e8fbff')}
+else if(s===1){r(0,8,13,12,'#182333');r(2,5,9,3,'#182333');r(4,3,5,2,'#182333');r(1,9,11,9,c);r(3,6,7,3,c);r(5,4,3,2,c);r(5,18,3,15,'#182333');r(6,18,1,13,c);for(let i=2;i<12;i+=3)r(i,10,1,7,'#ffe5f5')}
+else if(s===2){r(4,9,5,34,'#182333');r(1,2,11,11,'#182333');r(3,0,7,15,'#182333');r(3,4,7,7,c);r(5,2,3,11,c);r(5,14,3,27,c);r(6,5,1,4,'#f4e9ff')}
+else{r(0,8,13,25,'#182333');r(1,9,11,23,c);r(3,11,7,3,'#fff1b3');r(6,15,2,13,'#775329');r(3,19,7,2,'#775329');r(4,25,5,2,'#775329')}
+ctx.restore();}
+
 SpriteSystem.person=function(x,y,color,dark,weapon,phase=0,pose=false,dir=1){
 // NPC calls keep their entire previous renderer; portrait calls use the hero too.
 if(!player||weapon!==player.sect||color!==Sects[player.sect].color||!state.ready)return oldPerson45.apply(this,arguments);
@@ -61,7 +74,7 @@ else if(player.flying){mode='flight';k=p+'_i_R'+Math.floor(time*5)%8}
 else if(Math.abs(vy)>1){mode='jump';k=p+'_w_R1'}
 else if(phase!==0){mode='run';k=p+'_w_R'+Math.floor(time*10)%4}
 const m=M[k];if(!m)return oldPerson45.apply(this,arguments);const w=m.ww*2.1,h=m.wh*2.1,ax=m.ax*2.1,ay=m.ay*2.1;
-ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(dir<0?-1:1,1);ctx.imageSmoothingEnabled=false;ctx.shadowBlur=0;ctx.drawImage(clothSprite45(k,s),-ax,-ay,w,h);ctx.restore();player45.draws++;player45.last={sect:s,name:peopleNames45[s],key:k,mode,flip:dir<0,width:w,height:h,x,y};const tag=s+':'+mode+':'+k+':'+(dir<0?'L':'R');if(!personSeen45.has(tag)){personSeen45.add(tag);player45.seen.push(tag)}
+ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(dir<0?-1:1,1);ctx.imageSmoothingEnabled=false;ctx.shadowBlur=0;backWeapon45(s,-ax,mode);ctx.drawImage(clothSprite45(k,s),-ax,-ay,w,h);ctx.restore();player45.draws++;player45.last={sect:s,name:peopleNames45[s],key:k,mode,flip:dir<0,width:w,height:h,x,y};const tag=s+':'+mode+':'+k+':'+(dir<0?'L':'R');if(!personSeen45.has(tag)){personSeen45.add(tag);player45.seen.push(tag)}
 };
 
 state.restore=()=>{SpriteSystem.person=oldPerson45;PixelFX21.shot=oldShot;PixelFX21.frame=oldFrame;PixelFX21.cast=oldCast;SkillSystem.cast=cast};
