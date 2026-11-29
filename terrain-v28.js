@@ -62,3 +62,60 @@ if(wind>.05||impact>0){ctx.save();ctx.translate(x,ground-e.y-2);ctx.scale(s*dir,
 };
 window.Sprite31={version:31,palettes:palettes31,palette:(e,id)=>palette31(e,id),state:e=>({...state31(e)}),policy:'presentation-only; WeakMap; no entity/save writes',deathSeconds:.8};
 })();
+
+// Phan 2: V34 secondary vector motion; rendering only, v31 palettes/gameplay unchanged.
+(()=>{'use strict';
+if(!window.Sprite31||window.SpriteDetail34)return;
+const memo=new WeakMap(),oldBeast=SpriteSystem.beast,oldPerson=SpriteSystem.person;
+const rx={bird:/Dơi|bàng|Ưng|Dực|Muỗi|Tinh dực|Hạc/i,snake:/Rắn|xà|Giao/i,bug:/cạp|hung|Nhện|Cua|Hạt/i,turtle:/Rùa/i,croc:/sấu|Ngạc/i,frog:/Ếch/i,fox:/Hồ|hồ/i,boar:/Lợn/i,bear:/Gấu/i,goat:/dương/i,lizard:/Tích/i};
+function meta(e){let m=memo.get(e);if(m)return m;let k=e.kind||'',group='spirit';for(const g of Object.keys(rx))if(rx[g].test(k)){group=g;break}m={group,seed:e.phase||0};memo.set(e,m);return m}
+function stroke(x,y,kx,ky,tx,ty,col,w=2){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(kx,ky,tx,ty);ctx.stroke()}
+function eye(x,y,gaze,blink,p){ellipse(x,y,3.4,2.7,p.light);if(blink>.18)ellipse(x+gaze,y,1.35,2*blink,'#203a40');else line([x-3,y],[x+3,y],p.body,1.7)}
+function jaw(x,y,amount,p,bird){if(amount>.08){ellipse(x,y,4+amount*2,1+amount*3.5,'#435054');if(bird)ink([[x-5,y-2],[x+8,y],[x-5,y+2+amount*3]],p.light);else stroke(x-4,y+2,x,y+4+amount*3,x+5,y+2,p.light,1.4)}}
+function ornament(e,m,a,p,dead){const t=time,ph=m.seed,g=m.group,sway=Math.sin(t*2.8+ph),sway2=Math.sin(t*4.1+ph+1.2),walk=a.speed>.3?Math.sin(a.gait):0,dir=facing20(e)>=0?1:-1,gaze=Math.max(-1.1,Math.min(1.1,(player.x-e.x)*dir/120)),blink=dead?0:(Math.sin(t*.92+ph)> .985?.08:1),strike=dead?0:Math.max(0,1-(t-a.strike)/.28),wind=!dead&&e.aggro9&&Math.abs(e.x-player.x)<69?Math.max(0,1-Math.max(0,e.attack||0)/.32):0,mouth=Math.max(strike,wind*.45),fade=dead?Math.max(0,1-(t-e.deadAt)/.8):1;
+ctx.lineCap='round';ctx.globalAlpha*=fade;
+if(e.dungeonBoss){let i=e.dungeonBoss-1;ctx.translate(0,Math.sin(t*2)*5+2);for(let side of [-1,1]){eye(side*9,-75,gaze,blink,p);stroke(side*16,-94,side*(22+sway*3),-118,side*(32+sway2*3),-111,p.light,2);stroke(side*30,-50,side*43,-28+sway*5,side*39,-8+sway2*6,p.light,2)}jaw(0,-66,mouth,p,i===0);ctx.save();ctx.globalAlpha*=.28+.12*Math.sin(t*2+ph);ctx.strokeStyle=p.light;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-54,46+Math.sin(t*1.3)*2,57,Math.sin(t*.5)*.12,0,Math.PI*2);ctx.stroke();ctx.restore();let yy=-92+((t*.2+ph)%1)*75;line([-11,yy],[11,yy+5],p.light,2);for(let j=0;j<3;j++){let x=(j-1)*13;ellipse(x,-52+Math.sin(t*2+j)*6,1.4,2.8,p.light)}return}
+let ex=g==='snake'?28:g==='frog'?25:g==='bird'?7:22,ey=g==='snake'?-31:g==='bird'?-27:g==='frog'?-39:-37;
+eye(ex,ey,gaze,blink,p);jaw(g==='croc'?40:g==='snake'?31:g==='bird'?14:30,g==='bird'?-20:g==='snake'?-25:-27,mouth,p,g==='bird');
+if(g==='fox'||g==='boar'||g==='bear'||g==='goat'||g==='spirit'){
+ for(let side of [-1,1]){let x=side<0?10:26;ink([[x-4,-43],[x-3+side*sway*2,-53+Math.sin(t*3+side+ph)*2],[x+4,-43]],p.body);line([x-1,-44],[x+side*sway,-49],p.light,1)}
+ let tail=g==='fox'?31:g==='boar'?16:20;stroke(-19,-22,-tail-8,-13+sway*7,-tail-12,-29+sway2*5,p.body,g==='fox'?5:2.5);stroke(-tail-12,-29+sway2*5,-tail-10,-34+sway*4,-tail-5,-30+sway2*5,p.light,1.5);
+ for(let j=0;j<3;j++)stroke(-15+j*8,-30,-13+j*8,-35+sway2*2,-9+j*8,-32+sway*2,p.light,1);
+ if(a.speed>.3)for(let side of [-1,1]){let x=side<0?-13:10,v=walk*side;line([x,-14],[x+v*5,-8-Math.abs(v)*2],p.body,3);line([x+v*5,-8-Math.abs(v)*2],[x+v*7,-2],p.light,1.3)}
+}else if(g==='bird'){
+ for(let side of [-1,1]){let flap=Math.sin(t*(e.boss?7:9)+ph);for(let j=0;j<3;j++){let xx=side*(21+j*6);stroke(xx,-25-flap*8,xx+side*5,-18-flap*10+sway2*2,xx+side*8,-13-flap*9+sway*2,p.light,1.3)}stroke(-3,-12,side*(8+sway*2),-4,side*(11+sway2*3),-1,p.body,2)}
+ stroke(-4,-32,-8,-43+sway*3,-2,-39+sway2*2,p.light,1.7);
+}else if(g==='snake'||g==='lizard'){
+ stroke(-28,-8,-42,-14+sway*6,-45,-5+sway2*5,p.body,2.5);stroke(29,-25,36+mouth*5,-25+sway*2,40+mouth*5,-28+sway2*2,p.light,1);
+ for(let j=0;j<3;j++)stroke(-12+j*11,-14,-10+j*11,-19+sway2*2,-7+j*11,-16+sway*2,p.light,1);
+ if(g==='lizard')for(let side of [-1,1]){stroke(side*12,-17,side*24,-8+walk*3,side*28,-4-walk*2,p.body,3)}
+}else if(g==='bug'){
+ for(let side of [-1,1]){stroke(14,-27,side*15,-43+sway*3,side*24,-44+sway2*3,p.light,1.4);for(let j=0;j<2;j++){let x=-10+j*16,v=Math.sin(a.gait+j+side);stroke(x,-16,x+side*19,-15+v*4,x+side*25,-3-v*3,p.body,2)}}
+ if(/cạp|Hạt/.test(e.kind))stroke(-22,-22,-46,-43+sway*4,-21+sway2*3,-48,p.light,2);else if(/Cua/.test(e.kind))for(let side of [-1,1])stroke(side*24,-22,side*39,-32+sway*4,side*36,-39+sway2*4,p.light,2);
+}else if(g==='turtle'||g==='croc'||g==='frog'){
+ for(let side of [-1,1]){let xx=side*15,v=walk*side;stroke(xx,-17,xx+side*8,-9-v*4,xx+side*12,-3+v*2,p.body,3);line([xx+side*12,-3+v*2],[xx+side*17,-2+v*2],p.light,1.4)}
+ stroke(-19,-17,-35,-9+sway*4,-38,-16+sway2*3,p.body,2);if(g==='frog')ellipse(29,-27,3+Math.sin(t*3+ph)*.7,2+mouth*2,p.light);
+}
+// Travelling glints are analytic highlights, never particles.
+ctx.save();ctx.globalAlpha*=.13+.15*(.5+.5*Math.sin(t*2.2+ph));for(let j=0;j<2;j++){let xx=-12+j*16,yy=-24+Math.sin(t*2+ph+j)*4;line([xx-2,yy],[xx+2,yy],p.light,1);line([xx,yy-2],[xx,yy+2],p.light,1)}ctx.restore();
+if(e.boss){ctx.save();ctx.globalAlpha*=.22+.09*Math.sin(t*1.7+ph);ctx.strokeStyle=p.light;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,-28,43,39,Math.sin(t*.4)*.15,Math.PI*.1,Math.PI*1.8);ctx.stroke();let yy=-53+((t*.24+ph)%1)*45;line([-13,yy],[14,yy+4],p.light,2);ctx.restore()}
+}
+SpriteSystem.beast=function(e){let x=e.x-camera;if(x<-115||x>width+115)return;let dead=!!e.dead,age=dead?Math.max(0,time-(e.deadAt??time)):0;if(dead&&age>=.8)return;let m=meta(e),a=Sprite31.state(e),p=Sprite31.palette(e),dir=facing20(e)>=0?1:-1,walk=a.speed>.3?Math.sin(a.gait):0,bob=dead?0:m.group==='bird'?Math.sin(time*2.3+m.seed)*1.9:-Math.abs(walk)*.8;
+ctx.save();ctx.translate(0,bob);oldBeast(e);ctx.save();ctx.translate(x,ground-e.y-2);let dying=dead?Math.min(1,age/.8):0,wind=!dead&&e.aggro9&&Math.abs(e.x-player.x)<69&&Math.abs(e.y-player.z)<38?Math.max(0,Math.min(1,(.32-Math.max(0,e.attack||0))/.32)):0,impact=!dead?Math.max(0,1-(time-a.strike)/.22):0,recoil=!dead?Math.min(1,(e.hit||0)/.2):0,breath=Math.sin(time*(e.boss?1.7:2.6)+(e.phase||0));ctx.rotate(dir*(dying*1.35-wind*.13+impact*.18-recoil*.12));ctx.translate(dir*(-wind*4+impact*(e.boss?13:7)-recoil*4),0);ctx.scale(1+breath*.012+wind*.025,1+breath*.018-wind*.07-recoil*.045);if(m.group==='frog'&&a.speed>1)ctx.translate(0,-Math.max(0,walk)*5);if(!e.dungeonBoss)ctx.scale((e.boss?1.15:.6)*dir,e.boss?1.15:.6);ornament(e,m,a,p,dead);ctx.restore();ctx.restore()};
+// NPC identity is matched exactly as the existing NPC-only drawing layers.
+SpriteSystem.person=function(x,y,color,dark,weapon,phase,pose,dir){let n=player&&NPCs.find(n=>Math.abs(n.x-camera-x)<2&&Math.abs(y-ground)<2&&n.color===color);if(!n)return oldPerson(x,y,color,dark,weapon,phase,pose,dir);if(x<-120||x>width+120)return;let seed=n.x*.013,t=time*1.7+seed,breath=Math.sin(t)*.006;ctx.save();ctx.translate(x,y);ctx.scale(1+breath*.4,1+breath);ctx.rotate(Math.sin(t*.6)*.006);ctx.translate(-x,-y);oldPerson(x,y,color,dark,weapon,phase,pose,dir);ctx.save();ctx.translate(x,y);let wave=Math.sin(time*1.9+seed);stroke(-8,-25,-15,-28-wave*2,-15,-33-wave*3,color,3);ellipse(-15,-34-wave*3,2.1,2.6,'#ecc796');ctx.restore();ctx.restore()};
+window.SpriteDetail34={version:34,groups:Object.keys(rx).concat('spirit'),policy:'render-only; cached WeakMap; v31 palette identity; analytic glints; no particle allocation'};
+})();
+
+// Phan 2: V34 maximin spawn placement on existing supports, 72 normals retained.
+(()=>{'use strict';if(window.Spacing34)return;const build=MapSystem.build,reports=[],territories=new WeakMap(),baseBounds=bounds20;
+bounds20=function(e,w){let b=baseBounds(e,w),t=territories.get(e);return t&&!e.aggro9?[Math.max(b[0],t[0]),Math.min(b[1],t[1])]:b};
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function nearest(es){let d=Infinity;for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)d=Math.min(d,distance(es[i],es[j]));return d}
+MapSystem.build=function(){build.call(this);reports.length=0;world.forEach((w,id)=>{if(id>=27||Maps[id].safe)return;let es=w.mobs.filter(e=>!e.boss),boss=w.mobs.filter(e=>e.boss),before=nearest(es),candidates=[];for(let p of w.platforms){if(p.detail34)continue;for(let x=Math.max(360,p.x1+26);x<=Math.min(4310,p.x2-26);x+=10){if(p.y>0&&w.platforms.some(q=>q.y>p.y&&q.x1<x&&q.x2>x))continue;if(boss.some(e=>Math.hypot(e.x-x,e.y-p.y)<100))continue;candidates.push({x,y:p.y,p:p.id,d:Infinity})}}
+let selected=[];let ng=Math.floor(es.length/2);for(let j=0;j<ng;j++){let c={x:360+(j+.5)*3950/ng,y:0,p:0,d:0,used:true};selected.push(c);for(let v of candidates)v.d=Math.min(v.d,(v.x-c.x)**2+(v.y-c.y)**2)}for(let j=ng;j<es.length;j++){let best=null;for(let c of candidates){if(c.used||c.y===0)continue;if(!best||c.d>best.d||(c.d===best.d&&c.x<best.x))best=c}if(!best)break;best.used=true;selected.push(best);for(let c of candidates)c.d=Math.min(c.d,(c.x-best.x)**2+(c.y-best.y)**2)}
+selected.sort((a,b)=>a.x-b.x||a.y-b.y);let ordered=es.slice().sort((a,b)=>(a.type||0)-(b.type||0)),kinds=new Map();for(let e of ordered){if(!kinds.has(e.type))kinds.set(e.type,[]);kinds.get(e.type).push(e)}ordered=[];while(ordered.length<es.length)for(let a of kinds.values())if(a.length)ordered.push(a.shift());
+ordered.forEach((e,j)=>{let s=selected[j];if(!s)return;e.x=e.home=s.x;e.y=s.y;e.platform=s.p;e.aggro9=false;delete e.motion20});
+for(let e of es){let p=w.platforms[e.platform],lo=Math.max(360,p.x1+20),hi=Math.min(4310,p.x2-20);for(let o of es){if(o===e||Math.abs(o.y-e.y)>=40)continue;let guard=Math.sqrt(1600-(o.y-e.y)**2),mid=(e.home+o.home)/2;if(o.home<e.home)lo=Math.max(lo,mid+guard/2);else hi=Math.min(hi,mid-guard/2)}territories.set(e,[Math.min(e.home,lo),Math.max(e.home,hi)])}
+reports.push({id,name:Maps[id].name,count:es.length,bosses:boss.length,before,after:nearest(es),mobileCells:es.filter(e=>{let t=territories.get(e);return Math.max(e.home-t[0],t[1]-e.home)>=30}).length,sameLane:(()=>{let a=Infinity;for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)if(es[i].y===es[j].y)a=Math.min(a,Math.abs(es[i].x-es[j].x));return a})()});});enemies=world[player.map].mobs};window.Spacing34={version:34,report:reports,nearest,territory:e=>territories.get(e)?.slice(),policy:'maximin on existing supports; no AI, counts, damage or rewards changes'};
+})();
