@@ -708,8 +708,8 @@ Object.assign(report,{before,after:w.mobs.map(e=>({kind:e.kind,type:e.type,lv:e.
 }
 const oldBuild=MapSystem.build;MapSystem.build=function(){oldBuild.call(this);build()};
 function faceTo(e,dx){let a=e.ai49;if(Math.abs(dx)>12&&clock>=a.turnAt){let d=Math.sign(dx);if(d!==a.dir){a.dir=d;a.turnAt=clock+.22}}e.motion20={version27:true,face:a.dir,dir:a.dir,mode:a.state==='PATROL'?'walk':'rest'}}
-function move(e,v,dt,jump=false){const a=e.ai49,z=zones[a.zone],ps=world[1].platforms;let old=e.y,nx=Math.max(z.lo+16,Math.min(z.hi-16,e.x+v*dt)),rise=groundTop(nx);if(jump&&Math.abs(a.vy)<1)a.vy=440;
-if(rise>e.y+2&&rise-e.y<=96&&Math.abs(a.vy)<1)a.vy=440;
+function move(e,v,dt,jump=false){const a=e.ai49,z=zones[a.zone],ps=world[1].platforms;let old=e.y,nx=Math.max(z.lo+16,Math.min(z.hi-16,e.x+v*dt)),rise=groundTop(nx),grounded=Math.abs(a.vy)<1&&ps.some(p=>e.x>=p.x1&&e.x<=p.x2&&Math.abs(e.y-p.y)<1);if(jump&&grounded)a.vy=440;
+if(rise>e.y+2&&rise-e.y<=96&&grounded)a.vy=440;
 if(rise>e.y+3)nx=e.x;
 // Swept landing is the same one-way surface convention used by player physics.
 a.vy-=900*dt;let ny=e.y+a.vy*dt;
@@ -718,7 +718,7 @@ if(ny<groundTop(nx)){ny=groundTop(nx);a.vy=0;let p=ps.find(p=>p.y===ny&&nx>=p.x1
 a.moving=Math.abs(nx-e.x)>.01;e.x=nx;e.y=Math.max(0,ny);
 }
 function navigate(e,tx,ty,tf,speed,dt,stop=4){let a=e.ai49,dx=tx-e.x,jump=false;
-if(Math.abs(e.y-ty)>6||e.platform!==tf){let path=surfacePath(e.platform,tf),next=world[1].platforms[path[1]];if(next){let overlap=[Math.max(surface(e.platform).x1,next.x1)+22,Math.min(surface(e.platform).x2,next.x2)-22];if(next.y>e.y+4){if(overlap[0]<=overlap[1])tx=Math.max(overlap[0],Math.min(overlap[1],tx));else tx=e.x<next.x1?next.x1+22:next.x2-22;jump=Math.abs(tx-e.x)<85}dx=tx-e.x}else jump=ty>e.y+4&&ty-e.y<=100&&Math.abs(dx)<100}
+if(Math.abs(e.y-ty)>6||e.platform!==tf){let path=surfacePath(e.platform,tf),next=world[1].platforms[path[1]];if(next){let overlap=[Math.max(surface(e.platform).x1,next.x1)+22,Math.min(surface(e.platform).x2,next.x2)-22];if(next.y>surface(e.platform).y+4){if(overlap[0]<=overlap[1])tx=Math.max(overlap[0],Math.min(overlap[1],tx));else tx=e.x<next.x1?next.x1+22:next.x2-22;jump=Math.abs(tx-e.x)<85}dx=tx-e.x}else jump=ty>e.y+4&&ty-e.y<=100&&Math.abs(dx)<100}
 faceTo(e,Math.abs(tx-e.x)>stop?tx-e.x:player.x-e.x);let v=Math.abs(dx)>stop?Math.sign(dx)*speed:0;
 if(v&&a.state!=='RETURN'){for(let o of nearby){if(o===e||o.dead||Math.abs(o.y-e.y)>25)continue;let gap=(o.x-e.x)*Math.sign(v);if(gap>0&&gap<30)v*=Math.max(0,(gap-23)/7)}}move(e,v,dt,jump)
 }
