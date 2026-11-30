@@ -646,7 +646,7 @@ scenery=function(theme,id){if(id!==1||Maps[id]?.name!=='Bìa Rừng')return prev
 ctx.save();ctx.beginPath();ctx.rect(0,ground,width,height-ground);ctx.clip();previous(theme,id);ctx.restore();
 ctx.save();ctx.beginPath();ctx.rect(0,0,width,ground);ctx.clip();ctx.imageSmoothingEnabled=false;
 const h=Math.max(1,Math.ceil(ground)),w=Math.max(1,Math.round(h*576/324));
-for(let l=0;l<3;l++){const offset=camera*manifest[l].speed,first=Math.floor(offset/w);for(let tile=first;tile*w-offset<width;tile++){const x=Math.round(tile*w-offset);ctx.save();ctx.translate(x+(tile%2!==0?w:0),0);if(tile%2!==0)ctx.scale(-1,1);ctx.drawImage(layers[l],0,0,w+1,h);ctx.restore();}}ctx.restore();};
+for(let l=0;l<3;l++){const offset=camera*manifest[l].speed,first=Math.floor(offset/w);for(let tile=first;tile*w-offset<width;tile++){const x=Math.round(tile*w-offset);ctx.save();ctx.translate(x+(tile%2!==0?w:0),0);if(tile%2!==0)ctx.scale(-1,1);ctx.drawImage(layers[l],0,0,w+1,h);ctx.restore();}}ctx.fillStyle="rgba(238,247,204,.20)";ctx.fillRect(0,0,width,ground);ctx.restore();};
 window.ForestParallax47={manifest,get ready(){return ready},load,scope:1,seam:'alternating mirrored tiles',version:47};
 })();
 </script>
