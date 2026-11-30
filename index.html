@@ -653,7 +653,7 @@ window.ForestParallax47={manifest,get ready(){return ready},load,scope:1,seam:'a
 
 <script>
 // Phan 2: Bia Rung-only connected Four Seasons terrain; original assets untouched.
-window.addEventListener('load',()=>{'use strict';
+(function install48(){'use strict';if(!window.TerrainLevels39||!window.VDKMotion35){setTimeout(install48,50);return;}if(window.ForestTerrain48)return;
 const T=16, report={},main=[[0,384,0],[384,576,32],[576,896,64],[896,1088,32],[1088,1568,0],[1568,1760,32],[1760,2112,64],[2112,2304,32],[2304,2816,0],[2816,3008,32],[3008,3360,64],[3360,3552,32],[3552,4032,0],[4032,4224,32],[4224,4416,64],[4416,4608,32],[4608,4800,0]], ledges=[[736,1104,144],[976,1248,240],[1920,2288,144],[2160,2432,240],[3168,3536,144],[3408,3680,240],[4256,4592,144]];
 let ready=false,loading=false,retry=0,atlas,variants=new Map();
 function load(){if(loading||Date.now()<retry)return;loading=true;let im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{if(im.width!==176||im.height!==256)throw Error('Atlas size');atlas=document.createElement('canvas');atlas.width=176;atlas.height=256;let a=atlas.getContext('2d',{willReadFrequently:true});a.drawImage(im,0,0);let p=a.getImageData(0,0,176,256);for(let i=0;i<p.data.length;i+=4){for(let k=0;k<3;k++)p.data[i+k]=Math.round(p.data[i+k]*.76+[237,220,174][k]*.24)}a.putImageData(p,0,0);ready=true;variants.clear();loading=false}catch(e){fail(e)}};im.onerror=fail;im.src='https://raw.githubusercontent.com/wiisaymem/tu-tien-cuon-ngang/main/assets/terrain/four-seasons-tileset.png?v=48';function fail(e){loading=false;retry=Date.now()+15000;console.warn('Bia Rung: vector fallback; retry in 15s',e)}}
@@ -663,7 +663,7 @@ function tile(x,y){let around=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[
 // Borderless fill: repeat only the interior 8x8 of the green soil block (0,16).
 for(let yy=0;yy<16;yy+=8)for(let xx=0;xx<16;xx+=8)a.drawImage(atlas,4,20,8,8,xx,yy,8,8);
 // Green top strip from the original top tile, trimmed to exclude both outside corners.
-if(!around[2]){a.drawImage(atlas,3,0,10,6,0,0,16,6);}
+if(!around[2]){a.drawImage(atlas,4,0,8,6,0,0,8,6);a.drawImage(atlas,4,0,8,6,8,0,8,6);}
 // New side/bottom edges: sampled soil colours, never repeat the original boxed border.
 a.fillStyle='#9c8c68';if(!around[0])a.fillRect(0,around[2]?0:5,1,around[2]?16:11);if(!around[1])a.fillRect(15,around[2]?0:5,1,around[2]?16:11);if(!around[3])a.fillRect(0,15,16,1);
 a.fillStyle='#c1ac7f';if(!around[0])a.fillRect(1,6,1,9);if(!around[1])a.fillRect(14,6,1,9);
@@ -678,4 +678,4 @@ const oldResidents=residents;residents=function(id){let ns=oldResidents(id);if(i
 // Forest routing uses the real jump envelope; other maps retain their original graph.
 const oldPath=surfacePath;surfacePath=function(from,to){if(player.map!==1||!world[1]?.forest48)return oldPath(from,to);let a=world[1].platforms,q=[[from]],seen=new Set([from]);while(q.length){let path=q.shift(),p=a[path.at(-1)];if(p.id===to)return path;for(let n of a){let dy=n.y-p.y,gap=Math.max(0,n.x1-p.x2,p.x1-n.x2),disc=440*440-1800*dy,reach=disc>=0?150*(440+Math.sqrt(disc))/900:0;if(!seen.has(n.id)&&dy<=96&&gap<Math.min(128,reach-16)){seen.add(n.id);q.push([...path,n.id])}}}return[from]};
 window.ForestTerrain48={version:48,scope:1,get ready(){return ready},load,paint,report,main,ledges,occupied,tile,jump:{velocity:440,gravity:900,maxHeight:440*440/1800,maxStep:96},policy:'16px native nearest-neighbor; visible tiles only; no save changes'};load();
-},{once:true});</script>
+})();</script>
