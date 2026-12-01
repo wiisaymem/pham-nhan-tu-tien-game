@@ -851,3 +851,34 @@ window.VanDu54={version:54,mapping,manifests,loading,errors,cache,drawn,tenguMap
 document.documentElement.dataset.vanduBuild='54';document.title='Vân Du Ký · v54';
 })();
 </script>
+
+<script>
+
+// Phan 2: v56 canvas-only background architecture. No gameplay or storage writes.
+(function installBuildings56(){'use strict';
+if(!window.VanDu54){setTimeout(installBuildings56,100);return}if(window.Buildings56)return;
+// x is world-space centre; z is height above main ground. Integer native pixels.
+const layouts={3:[{kind:'gate',x:100,z:0,w:136,h:128},{kind:'cottage',x:1696,z:0,w:100,h:104},{kind:'cottage',x:3104,z:0,w:104,h:124},{kind:'pavilion',x:4620,z:0,w:176,h:140}],9:[{kind:'townhouse',x:590,z:0,w:204,h:152},{kind:'townhouse',x:1180,z:0,w:220,h:172},{kind:'townhouse',x:1775,z:0,w:196,h:144},{kind:'palace',x:2460,z:0,w:420,h:248}]};
+const palettes={rustic:['#263b36','#3d5145','#66503b','#97704a','#b09561','#c9b883','#394c44','#617057','#ab7148','#e7c77f'],city:['#293e41','#53665d','#798377','#afb097','#d0c9a3','#e8d7a1','#2e5352','#53766b','#914f3e','#c07a4b','#c5a35a','#e9cc79']};
+const cache=new Map(),drawn=new Set();
+function sprite(b){const key=[b.kind,b.w,b.h].join(':');if(cache.has(key))return cache.get(key);const c=document.createElement('canvas');c.width=b.w;c.height=b.h;const k=c.getContext('2d'),p=palettes[b.kind==='palace'||b.kind==='townhouse'?'city':'rustic'];k.imageSmoothingEnabled=false;
+const r=(x,y,w,h,n)=>{k.fillStyle=p[n];k.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},W=b.w,H=b.h;
+// All roof slopes are horizontal 2px stair steps, never smoothed paths.
+function roof(x,y,w,h,gold=false){for(let row=0;row<h;row+=2){let inset=Math.max(0,Math.floor((h-row)*.70/2)*2);r(x+inset,y+row,w-inset*2,2,gold?10:6);if(row%6===0)r(x+inset,y+row,w-inset*2,2,gold?11:7);for(let tx=x+inset+8;tx<x+w-inset-3;tx+=12)r(tx,y+row,2,2,gold?9:1)}r(x,y+h-4,w,4,0);r(x+2,y+h-6,w-4,2,gold?11:7);for(let s=0;s<4;s++){r(x+s*3,y+h-10+s*2,4,4,gold?10:6);r(x+w-4-s*3,y+h-10+s*2,4,4,gold?10:6)}r(x+Math.floor(w/2)-12,y-2,24,4,gold?11:7)}
+function steps(x,y,w){r(x,y,w,4,1);r(x-4,y+4,w+8,3,3);r(x-8,y+7,w+16,3,4)}
+function windowAt(x,y,w,h){r(x-2,y-2,w+4,h+4,0);r(x,y,w,h,5);for(let q=4;q<w;q+=6)r(x+q,y,2,h,2);r(x,y+Math.floor(h/2),w,2,2)}
+function lantern(x,y){r(x,y-6,2,6,2);r(x-4,y,10,12,8);r(x-2,y+2,6,8,5);r(x,y+12,2,5,8)}
+function wall(x,y,w,h,stone){r(x,y,w,h,0);r(x+3,y+3,w-6,h-6,stone?3:3);if(stone){for(let row=8;row<h-5;row+=12){r(x+3,y+row,w-6,2,2);for(let xx=8+(row%24?12:0);xx<w-5;xx+=24)r(x+xx,y+row-10,2,10,2)}}else{for(let xx=9;xx<w-4;xx+=10)r(x+xx,y+4,2,h-8,2)}r(x+3,y+3,w-6,3,4);r(x+3,y+h-8,w-6,5,1)}
+r(6,H-4,W-12,4,1);
+if(b.kind==='gate'){steps(16,H-12,W-32);for(let x of [22,W-30]){r(x-3,45,14,H-53,0);r(x,45,8,H-55,3);r(x+2,48,2,H-62,4);r(x-6,H-21,20,9,2)}r(20,56,W-40,10,2);r(18,60,W-36,3,4);roof(2,8,W-4,43);r(W/2-24,53,48,20,0);r(W/2-21,56,42,14,3);for(let x=W/2-12;x<W/2+15;x+=10){r(x,59,5,2,5);r(x+2,59,2,8,5)}lantern(33,76);lantern(W-35,76)}
+else if(b.kind==='pavilion'){steps(18,H-13,W-36);r(30,64,W-60,7,2);for(let x of [30,52,W-60,W-38]){r(x,61,8,H-77,0);r(x+2,62,4,H-80,3);r(x,70,2,H-91,4)}r(41,H-42,W-82,5,2);for(let x=44;x<W-43;x+=12)r(x,H-40,3,18,3);roof(1,8,W-2,53);roof(32,2,W-64,27);lantern(39,72);lantern(W-41,72)}
+else if(b.kind==='palace'){steps(20,H-16,W-40);wall(38,121,W-76,H-137,true);r(48,140,W-96,14,2);r(53,154,W-106,H-177,1);for(let x of [51,112,W-122,W-61]){r(x-2,119,14,H-137,0);r(x,119,10,H-140,8);r(x+2,120,2,H-145,9);r(x-4,H-27,18,7,4)}wall(95,65,W-190,60,true);for(let x of [106,153,W-167,W-120])windowAt(x,82,14,24);roof(4,82,W-8,49,true);roof(66,29,W-132,44,false);roof(128,7,W-256,31,true);r(W/2-34,145,68,H-163,0);r(W/2-29,149,58,H-170,8);r(W/2-1,150,2,H-173,10);r(W/2-10,H-48,3,3,11);r(W/2+8,H-48,3,3,11);for(let x of [73,W-95])windowAt(x,161,22,24);r(W/2-38,130,76,15,6);r(W/2-35,132,70,2,11);for(let x=W/2-18;x<W/2+22;x+=12){r(x,135,7,2,11);r(x+3,135,2,7,11)}lantern(130,151);lantern(W-132,151)}
+else{const city=b.kind==='townhouse',top=city?57:43;wall(12,top,W-24,H-top-12,city);steps(14,H-12,W-28);for(let x of [14,W-21]){r(x,top,7,H-top-12,2);r(x+2,top+2,2,H-top-17,4)}r(W/2-13,H-54,26,42,0);r(W/2-10,H-51,20,39,2);for(let x=W/2-7;x<W/2+8;x+=6)r(x,H-49,2,35,3);r(W/2+5,H-31,2,2,5);for(let x of [25,W-43])windowAt(x,top+17,18,20);roof(1,5,W-2,top-3,city);if(city){roof(22,top-7,W-44,15,false);lantern(W-22,top+22)}else{for(let x=12;x<W-12;x+=8)r(x,24+(x%3)*2,2,12,4)}}
+cache.set(key,c);return c}
+function render(id){const bs=layouts[id];if(!bs)return;ctx.save();ctx.imageSmoothingEnabled=false;for(const b of bs){let x=Math.round(b.x-camera-b.w/2),y=Math.round(ground-b.z-b.h);if(x+b.w<0||x>width)continue;ctx.drawImage(sprite(b),x,y);drawn.add(id+':'+b.x)}ctx.restore()}
+const base=landmarkII;landmarkII=function(m,id){base(m,id);render(id)};
+window.Buildings56={version:56,layouts,palettes,cache,drawn,render,policy:'Canvas background only, after scenery/landmarks and before platforms, props, NPCs, player and monsters; no collision, entity, gameplay or save mutations'};
+if(window.PlayerSprites55?.loaded)PlayerSprites55.loaded.then(()=>{document.title='Vân Du Ký · v56';document.documentElement.dataset.vanduBuild='56'});
+})();
+
+</script>
