@@ -926,10 +926,10 @@ function heal(n){player.hp=Math.min(maxHP(),player.hp+Math.max(0,n))}
 function range(){return [135,340+rank(7)*24,300,275][player.sect]}
 function targets(x=player.x,r=range(),z=player.z){return enemies.filter(e=>!e.dead&&e.hp>0&&Math.abs(e.x-x)<=r&&Math.abs(e.y-z)<85)}
 function status(e,type,duration,value=0){let k=player.sect===3?1+.08*rank(8):1;e.status57??={};e.status57[type]={until:time+duration*k*(e.boss?.3:1),value};}
-const hitBase=hit,resolve=Crit23.resolve.bind(Crit23),bonus=Crit23.bonusChance.bind(Crit23);
+const resolve=Crit23.resolve.bind(Crit23),bonus=Crit23.bonusChance.bind(Crit23);
 Crit23.bonusChance=()=>bonus()+(player?.sect===0?.025*rank(7):0);
 Crit23.resolve=function(...args){let r=resolve(...args);critical=r.critical;return r};
-function deal(e,d){if(e.dead)return;let before=e.hp,def=e.def7;critical=false;let mult=player.sect===0?1+.06*rank(6):player.sect===2?1+.07*rank(6):player.sect===1&&e.hp/e.max<.3?1+.1*rank(8):1;if(player.sect===2)e.def7=(def||0)*(1-.07*rank(8));hitBase(e,d*mult);e.def7=def;let dealt=Math.max(0,before-e.hp);if(player.sect===0&&critical)heal(maxHP()*.005*rank(8));if(player.sect===2&&rt.leech>time)heal(dealt*(.1+.025*rank(4)));if(before>0&&e.dead&&player.sect===2)player.mp=Math.min(maxMP(),player.mp+rank(7)*3);return dealt}
+function deal(e,d){if(e.dead)return;let before=e.hp,def=e.def7;critical=false;let mult=player.sect===0?1+.06*rank(6):player.sect===2?1+.07*rank(6):player.sect===1&&e.hp/e.max<.3?1+.1*rank(8):1;if(player.sect===2)e.def7=(def||0)*(1-.07*rank(8));hit(e,d*mult);e.def7=def;let dealt=Math.max(0,before-e.hp);if(player.sect===0&&critical)heal(maxHP()*.005*rank(8));if(player.sect===2&&rt.leech>time)heal(dealt*(.1+.025*rank(4)));if(before>0&&e.dead&&player.sect===2)player.mp=Math.min(maxMP(),player.mp+rank(7)*3);return dealt}
 function vfx(kind,x,z,size=80){visuals.push({kind,x,z,size,at:time,color:colors[player.sect]})}
 function impact(list,power,control,duration){for(let e of list){if(control)status(e,control,duration);if(power)deal(e,atk()*power)}}
 function projectile(i,power,count=1,pierce=false,control=null){for(let n=0;n<count;n++)events.push({kind:'shot',x:player.x,y:player.z+28,dir:face,life:range()/540,power,hit:new Set(),pierce,control,offset:(n-(count-1)/2)*12,sect:player.sect});vfx('cast',player.x,player.z,40)}
