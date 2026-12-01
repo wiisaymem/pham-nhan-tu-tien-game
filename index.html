@@ -921,7 +921,7 @@ function fresh(){rt={shield:0,shieldEnd:0,haste:0,leech:0,evade:0};events=[];vis
 function init57(p){if(!p.skills57||p.skills57.schema!==57)p.skills57={schema:57,ranks:Array(9).fill(0),points:Math.max(0,p.lv-1),earned:Math.max(0,p.lv-1)};let s=p.skills57,n=Math.max(0,p.lv-1);if(n>s.earned){s.points+=n-s.earned;s.earned=n}for(let i=0;i<9;i++)if(p.lv>=unlock[i]&&!s.ranks[i])s.ranks[i]=1;return s}
 function ensure(){if(!player)return;if(owner!==player){owner=player;fresh()}init57(player);player.learned=unlock.slice(0,6).map(l=>player.lv>=l);player.passive7=0}
 function rank(i){return player&&player.lv>=unlock[i]?(player.skills57?.ranks[i]||0):0}
-function stat(i,r=rank(i),s=player.sect){return{rank:r,mp:costs[s][i]+Math.max(0,r-1),cd:Math.max(i>0&&i<5?8:.65,cds[s][i]*(1-.035*Math.max(0,r-1))),power:coef[s][i]*(1+.16*Math.max(0,r-1))}}
+function stat(i,r=rank(i),s=player.sect){return{rank:r,mp:costs[s][i]+(i===0?0:Math.max(0,r-1)),cd:Math.max(i>0&&i<5?8:.65,cds[s][i]*(1-.035*Math.max(0,r-1))),power:coef[s][i]*(1+.16*Math.max(0,r-1))}}
 function heal(n){player.hp=Math.min(maxHP(),player.hp+Math.max(0,n))}
 function range(){return [135,340+rank(7)*24,300,275][player.sect]}
 function targets(x=player.x,r=range(),z=player.z){return enemies.filter(e=>!e.dead&&e.hp>0&&Math.abs(e.x-x)<=r&&Math.abs(e.y-z)<85)}
