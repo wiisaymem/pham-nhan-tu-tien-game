@@ -30,7 +30,7 @@ function cacheError(layer,e){let message=layer+': '+String(e?.message||e);stats.
 function invalidate61(reason){scene=null;back=null;forestScene=null;sceneFailed=false;backFailed=false;log61(reason,{width:C.width,height:C.height,cssWidth:C.clientWidth,cssHeight:C.clientHeight,dpr:devicePixelRatio||1})}
 function watch(c,name){c.addEventListener('contextlost',e=>{e.preventDefault();invalidate61('contextlost '+name)});c.addEventListener('contextrestored',()=>invalidate61('contextrestored '+name))}
 watch(C,'world');addEventListener('resize',()=>invalidate61('resize'));requestAnimationFrame(()=>invalidate61('canvas ready'));
-function stamp(p,s,x,y,scale=2){p.drawImage(art[s],Math.round(x),Math.round(y),art[s].width*scale,art[s].height*scale)}
+function stamp(p,s,x,y,scale=2){if(/^npc/.test(s)){x+=art[s].width*scale*.03;y+=art[s].height*scale*.06;scale*=.94}p.drawImage(art[s],Math.round(x),Math.round(y),art[s].width*scale,art[s].height*scale)}
 
 // Phan 2: approved 02 art copied verbatim; greener ground by owner request.
 const Village62=(()=>{const fontFrame=document.createElement("iframe");fontFrame.hidden=true;document.body.append(fontFrame);const proto=fontFrame.contentWindow.CanvasRenderingContext2D.prototype,fontDesc=Object.getOwnPropertyDescriptor(proto,"font"),nativeText=proto.fillText;
