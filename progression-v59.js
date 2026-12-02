@@ -105,4 +105,6 @@ const on=VFX58.onCast;VFX58.onCast=function(i){let before=new Set(VFX58.queue),a
 const paint=VFX58.paint;VFX58.paint=function(){let all=Skills57.events.filter(e=>e.kind==='shot'&&e.aim59);for(let e of all)e.kind='aim-render59';try{paint()}finally{for(let e of all)e.kind='shot'}if(!VFX58.ready)return;for(let ev of all){let a=ev.aim59,d=Math.abs(ev.x-a.x),x=a.x+Math.cos(a.angle)*d,z=a.z-Math.sin(a.angle)*d+ev.offset,n=ev.sect===1?'projectiles-arrow-flight':ev.sect===3?'shadow-hex-sigil':'arcane-arcane-orb-projectile';VFX58.sprite(n,x,z,ev.sect===1?90:65,ev.sect===1?28:65,ev.sect,time,{rotate:a.angle});stats.projectileDraws++}};V59.aimStats=stats;
 })();
 
+(()=>{const m=window.MonsterSprites53?.mapping;if(!m)return;const groups=[['Hồ ly','Lợn rừng','Rắn lục'],['Sơn dương','Đại bàng','Gấu đá'],['Dơi tím','Nhện tinh','Tích dịch'],['Bọ cạp','Rắn cát','Bọ hung'],['Cá sấu','Ếch độc','Muỗi đầm'],['Cua ngọc','Rùa biển','Hải xà']];for(let id=1;id<27;id++){if([9,18].includes(id))continue;let g=groups[id<5?0:id<9?1:id<14?2:id<18?3:id<23?4:5];m[g[1]+' tinh anh']=m[g[1]];if(!V59.data.boss.includes(id))m[V59.data.names[id][3]]=m[g[2]];}for(let k of ['Linh hồ sương','Ngọc giáp thú','Hỏa linh thú','Tinh dực thú'])m[k+' tinh anh']=m[k];V59.renderAliases=true;})();
+
 })();
