@@ -1024,7 +1024,7 @@ let r=S.runtime;if(r.shield>0&&r.shieldEnd>time)sprite('arcane-mana-shield',play
 for(let e of enemies){if(e.dead||Math.abs(e.x-camera-width/2)>width/2+90)continue;let st=e.status57||{},z=e.y||0;if(e.burn57?.until>time)sprite('fire-fire-wall',e.x,z,65,65,2,time,{alpha:.8});if(st.stun?.until>time)sprite('impacts-hit-spark',e.x,z+70,36,36,current,time,{speed:.6});if(st.root?.until>time)sprite('shadow-hex-sigil',e.x,z,85,75,3,time,{alpha:.75});if(st.slow?.until>time)sprite('ice-frozen-ground',e.x,z,75,35,2,time,{alpha:.7})}
 metrics.peak=Math.max(metrics.peak,metrics.draws);metrics.drawMs=performance.now()-t;metrics.maxDrawMs=Math.max(metrics.maxDrawMs,metrics.drawMs)
 }
-window.VFX58={ready:false,loaded:ready,onCast,paint,metrics,meta,cap:mobile()?10:18,queue,tinted,sprite};const prev=draw;draw=function(){prev();paint()};
+window.VFX58={ready:false,loaded:ready,onCast,paint,metrics,meta,cap:mobile()?10:18,queue,tinted,sprite};const prev=draw;draw=function(){prev();window.VFX58.paint()};
 })();
 </script>
 <script>
@@ -1064,3 +1064,9 @@ const updateBase=update;update=function(dt){if(enabled)tick();inTick=true;let r;
 window.Auto58={toggle,stop,tick,begin,end,stats,get active(){return enabled},get target(){return target},get holding(){return hold},get direction(){return plan}};paint();
 })();
 </script>
+
+<!-- Phan 2: explicit dependencies and v59 runtime progression -->
+<script src="wander-v27.js"></script>
+<script src="terrain-v28.js"></script>
+<script src="ui-motion-v35.js"></script>
+<script src="progression-v59.js"></script>
