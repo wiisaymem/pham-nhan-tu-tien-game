@@ -28,3 +28,6 @@ Fixture v59 tổng hợp, Store.save vô hiệu trong QA; không chỉnh save th
 
 ## Sau v60
 Hoàn tất pixel IDs2–30 và self-hostVT323 trước; sau đó mới lưới icon túi đồ, rồi thần thú cưỡi. Hai hệ sau chưa làm trong bản này.
+
+## Kiểm chốt giao diện / cổng
+Bản dựng47dc1e8e: viewport runtime390x844,844x390,1280x800 đều scrollWidth bằng viewport, không có nút HUD ra ngoài hoặc đè nhau theo bounding rect. Preview điện thoại: chạm Đến mục tiêu hoạt động, titlev60 ổn định; previewPC thấy map1/quái/sprite. Landscape kiểm bằng iframe runtime thực844x390 (preview iframe riêng không vẽ được, không coi là ảnh kiểm chứng). LỗiJS runtime[] ở map0/1. Cổng đi tay từx2625 sangmap1 thành công; tự đi từx260 dừngx2525 và báo Bấm sang map để tiếp tục, không tự băng. Map0 draw cache warm khoảng0.39–0.75ms trên môi trường headless, không phải benchmark điện thoại thật. Chưa kiểm save thật chủ sở hữu; chỉ fixturev59. TTF self-host vẫn thiếu do công cụ không giữ binaryfont.
